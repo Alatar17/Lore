@@ -89,7 +89,7 @@ export function setHasUnpushedChanges(dirty: boolean): void {
 }
 
 // Convert UTF-8 string to base64 safely (handles Unicode/Turkish characters)
-function toBase64Utf8(str: string): string {
+export function toBase64Utf8(str: string): string {
   const bytes = new TextEncoder().encode(str);
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
@@ -99,7 +99,7 @@ function toBase64Utf8(str: string): string {
 }
 
 // Convert base64 to UTF-8 string
-function fromBase64Utf8(base64: string): string {
+export function fromBase64Utf8(base64: string): string {
   const binary = atob(base64.replace(/\s/g, ''));
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {

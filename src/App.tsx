@@ -43,6 +43,13 @@ import {
   hydrateBadgesFromCache,
   clearMemoryDataUrlCache,
 } from './utils/githubSync';
+import {
+  AnkiCardMap,
+  AnkiSyncPermissionError,
+  applyNewerAnkiCards,
+  pickNewerAnkiCard,
+  syncAnkiProgress,
+} from './utils/ankiSync';
 import { warmBadgeThumbnails } from './utils/badgeCache';
 import { INITIAL_DATA } from './data/initialData';
 import {
@@ -298,6 +305,45 @@ export default function App() {
     if (!pcPushInProgressRef.current) setPcSyncStatus('unsynced');
   }, []);
 
+  // Anki progress sync: the phone (no library folder) sends its progress to a small separate file on GitHub,
+  // the PC only reads it. Runs one at a time; the sync button stays in its error state while something is unsent.
+  const ankiSyncQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const ankiUnsentRef = useRef(false);
+  const runAnkiSync = useCallback((showPermissionError: boolean): Promise<AnkiCardMap> => {
+    const run = async (): Promise<AnkiCardMap> => {
+      const cfg = getGitHubSyncConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.token) return {};
+      const isPhone = !dirHandleRef.current;
+      try {
+        const cards = await syncAnkiProgress(cfg, appDataRef.current?.items || [], isPhone);
+        ankiUnsentRef.current = false;
+        if (isPhone) setMobileSyncStatus((prev) => (prev === 'error' ? 'idle' : prev));
+        setAppData((prev) => {
+          const items = applyNewerAnkiCards(prev.items, cards);
+          return items === prev.items ? prev : { ...prev, lastUpdated: new Date().toISOString(), items };
+        });
+        return cards;
+      } catch (err: any) {
+        logError('App.runAnkiSync', err);
+        if (isPhone) {
+          ankiUnsentRef.current = true;
+          setMobileSyncStatus((prev) => (prev === 'idle' ? 'error' : prev));
+          if (showPermissionError && err instanceof AnkiSyncPermissionError) {
+            setDialogOptions({
+              type: 'alert',
+              title: 'Anki İlerlemesi Gönderilemedi',
+              message: `${err.message} İlerlemen bu cihazda duruyor, izin düzelince kendiliğinden gönderilir.`,
+            });
+          }
+        }
+        return {};
+      }
+    };
+    const result = ankiSyncQueueRef.current.then(run);
+    ankiSyncQueueRef.current = result;
+    return result;
+  }, []);
+
   // Background check on startup to notify mobile users if newer commits/data exist in GitHub
   useEffect(() => {
     const cfg = getGitHubSyncConfig();
@@ -335,7 +381,11 @@ export default function App() {
     const dirtyGenAtStart = getDirtyGeneration();
     setPcSyncStatus('syncing');
     try {
-      const result = await pushDataToGitHub(cfg, appData, dirHandle);
+      // Take in the phone's Anki progress first, so the pushed data is up to date
+      const ankiCards = await runAnkiSync(false);
+      const latest = appDataRef.current;
+      const dataToPush = { ...latest, items: applyNewerAnkiCards(latest.items, ankiCards) };
+      const result = await pushDataToGitHub(cfg, dataToPush, dirHandle);
       setGitHubConfig(getGitHubSyncConfig());
       const failedImages = result.failedImagesCount || 0;
       const editedDuringPush = getDirtyGeneration() !== dirtyGenAtStart;
@@ -398,6 +448,8 @@ export default function App() {
 
     setMobileSyncStatus('syncing');
     try {
+      // Send this device's Anki progress before taking the PC data
+      const ankiCards = await runAnkiSync(true);
       const res = await pullDataFromGitHub(cfg);
       if (res.appData && Array.isArray(res.appData.items)) {
         // Smart merge: Map current local items to determine which thumbnails to preserve, replace, or delete
@@ -489,13 +541,13 @@ export default function App() {
             cardThumbnail: cardThumbnailToUse,
             characters: charactersToUse,
             ankiExtraImages: ankiExtraToUse,
-            ankiCard: remoteItem.ankiCard ? ensureAnkiCardDates(remoteItem.ankiCard) : undefined,
+            ankiCard: remoteItem.ankiCard ? pickNewerAnkiCard(localItem?.ankiCard, remoteItem.ankiCard) : undefined,
           };
         });
 
         const mergedData: AppData = {
           ...res.appData,
-          items: mergedItems,
+          items: applyNewerAnkiCards(mergedItems, ankiCards),
         };
 
         setAppData(mergedData);
@@ -557,7 +609,7 @@ export default function App() {
         }
 
         setTimeout(() => {
-          setMobileSyncStatus('idle');
+          setMobileSyncStatus(ankiUnsentRef.current ? 'error' : 'idle');
         }, 3000);
       }
     } catch (err: any) {
@@ -569,7 +621,7 @@ export default function App() {
         message: 'GitHub verisi çekilemedi: ' + (err.message || err),
       });
       setTimeout(() => {
-        setMobileSyncStatus('idle');
+        setMobileSyncStatus(ankiUnsentRef.current ? 'error' : 'idle');
       }, 4000);
     }
   };
@@ -1020,6 +1072,11 @@ export default function App() {
     }
     initStorage();
   }, []);
+
+  // On startup: PC takes in the phone's Anki progress, phone sends what could not be sent before
+  useEffect(() => {
+    if (isDataLoaded) runAnkiSync(false);
+  }, [isDataLoaded, runAnkiSync]);
 
   // --- 2. Auto-Save to LocalStorage and File System ---
   useEffect(() => {
@@ -4378,6 +4435,8 @@ export default function App() {
               }
             }
             setIsAnkiStudyOpen(false);
+            // Phone: send the progress in the background
+            if (!dirHandle) runAnkiSync(true);
           }}
         />
       )}
