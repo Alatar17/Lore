@@ -2192,20 +2192,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="space-y-4">
                 {/* Header: Media / Game / Book toggle + Search Input */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                  <div className="flex gap-2 p-1 bg-black/40 rounded-xl border border-white/10 w-fit shrink-0">
+                  <div className="flex gap-2 p-1 bg-black/40 rounded-xl border border-white/10 w-full sm:w-fit shrink-0">
                     <button
                       onClick={() => {
                         setSettingsMainTab('media');
                         setTagFieldKey('firm');
                         setActiveTagPopover(null);
                       }}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`flex-1 sm:flex-none justify-center px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                         settingsMainTab === 'media'
                           ? 'bg-white/15 text-white shadow'
                           : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
-                      <Film className="w-3.5 h-3.5" /> Medya Etiketleri
+                      <Film className="w-3.5 h-3.5" /> <span>Medya<span className="hidden sm:inline"> Etiketleri</span></span>
                     </button>
                     <button
                       onClick={() => {
@@ -2213,13 +2213,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setTagFieldKey('developer');
                         setActiveTagPopover(null);
                       }}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`flex-1 sm:flex-none justify-center px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                         settingsMainTab === 'game'
                           ? 'bg-white/15 text-white shadow'
                           : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
-                      <Gamepad2 className="w-3.5 h-3.5" /> Oyun Etiketleri
+                      <Gamepad2 className="w-3.5 h-3.5" /> <span>Oyun<span className="hidden sm:inline"> Etiketleri</span></span>
                     </button>
                     <button
                       onClick={() => {
@@ -2227,13 +2227,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setTagFieldKey('author');
                         setActiveTagPopover(null);
                       }}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`flex-1 sm:flex-none justify-center px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                         settingsMainTab === 'book'
                           ? 'bg-white/15 text-white shadow'
                           : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
-                      <BookOpen className="w-3.5 h-3.5" /> Kitap Etiketleri
+                      <BookOpen className="w-3.5 h-3.5" /> <span>Kitap<span className="hidden sm:inline"> Etiketleri</span></span>
                     </button>
                   </div>
 
@@ -3658,8 +3658,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 )}
 
-                {/* 1. SEPARATE BOX: LOCAL FOLDER SYNC */}
-                <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                {/* 1. SEPARATE BOX: LOCAL FOLDER SYNC (hidden on phones without a folder: a connected device stops sending Anki progress) */}
+                <div className={`${dirHandle ? '' : 'hidden md:block'} p-4 rounded-xl bg-white/5 border border-white/10 space-y-3`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                       <FolderSync className="w-4 h-4 text-blue-400" />
