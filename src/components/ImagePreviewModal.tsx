@@ -782,7 +782,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                   <span className={`rounded-md bg-white/5 border border-white/10 text-slate-200 font-semibold ${
                     isMobile ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-[11px] sm:text-xs'
                   }`}>
-                    {sItem.mainTab === 'game' ? '🎮 ' : '🎬 '}
+                    {sItem.mainTab === 'game' ? '🎮 ' : sItem.mainTab === 'book' ? '📚 ' : '🎬 '}
                     {sCatName}
                     {sItem.sub ? ` - ${sItem.sub}` : ''}
                   </span>

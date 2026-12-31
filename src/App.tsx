@@ -4331,7 +4331,7 @@ export default function App() {
         <ImagePreviewModal
           item={previewItem}
           categories={currentCategories}
-          allItems={appData.items}
+          allItems={visibleItems}
           allCategories={[...appData.categories.media, ...appData.categories.game, ...(appData.categories.book || [])]}
           viewSettings={viewSettings}
           customBadges={appData.customBadges}
