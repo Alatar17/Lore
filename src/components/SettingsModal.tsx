@@ -3752,8 +3752,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className="hidden"
                   />
 
-                  {/* 1. Klasör İçi Yedekleme (Backup Klasörü) */}
-                  <div className="space-y-2">
+                  {/* 1. Klasör İçi Yedekleme (Backup Klasörü); needs a folder, so hidden on phones like the folder box */}
+                  <div className={`${dirHandle ? '' : 'hidden md:block'} space-y-2`}>
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-300">
                       <FolderArchive className="w-3.5 h-3.5 text-blue-400" />
                       <span>Sistem Yedekleme (<code className="text-blue-300 font-mono text-[11px]">Backup/</code>)</span>
@@ -3829,7 +3829,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   {/* 2. Dışa / İçe Aktarma */}
-                  <div className="space-y-2 pt-2 border-t border-white/10">
+                  <div className={`space-y-2 ${dirHandle ? 'pt-2 border-t' : 'md:pt-2 md:border-t'} border-white/10`}>
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-300">
                       <Download className="w-3.5 h-3.5 text-indigo-400" />
                       <span>Dışa Aktar & İçe Aktar</span>
