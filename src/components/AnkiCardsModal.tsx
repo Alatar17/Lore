@@ -582,6 +582,42 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
 
   if (!isOpen) return null;
 
+  // Phone, card open: the header only has back, title, image switcher and close; the list tools are hidden
+  const isMobileDetail = mobileView === 'detail';
+
+  const galleryNav =
+    galleryImages.length > 1 ? (
+      <div className="flex items-center gap-0.5 px-1 md:px-1.5 py-0.5 rounded-lg bg-white/10 md:bg-black/60 border border-white/15 text-slate-200 shadow-sm md:backdrop-blur-md">
+        <button
+          type="button"
+          disabled={safeImageIndex <= 0}
+          onClick={() => setActiveImageIndex((prev) => Math.max(0, prev - 1))}
+          className="p-1 rounded hover:bg-white/15 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer text-slate-300 hover:text-white"
+          title="Önceki Görsel (Sol Ok tuşu)"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </button>
+
+        <span className="font-mono text-xs px-1 md:px-1.5 text-slate-200 font-semibold select-none">
+          {safeImageIndex + 1} / {galleryImages.length}
+        </span>
+
+        <button
+          type="button"
+          disabled={safeImageIndex >= galleryImages.length - 1}
+          onClick={() =>
+            setActiveImageIndex((prev) =>
+              Math.min(galleryImages.length - 1, prev + 1)
+            )
+          }
+          className="p-1 rounded hover:bg-white/15 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer text-slate-300 hover:text-white"
+          title="Sonraki Görsel (Sağ Ok tuşu)"
+        >
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    ) : null;
+
   return (
     <>
       <div
@@ -603,12 +639,22 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-white/10 bg-white/[0.02]">
             {/* Left: Title & Count */}
             <div className="flex items-center gap-2 shrink-0">
-              <div className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300">
+              {isMobileDetail && (
+                <button
+                  type="button"
+                  onClick={() => setMobileView('list')}
+                  title="Kartlara Dön"
+                  className="md:hidden w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
+              <div className={`${isMobileDetail ? 'hidden md:flex' : 'flex'} w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 items-center justify-center text-indigo-300`}>
                 <Layers className="w-4 h-4" />
               </div>
               <div className="flex items-center gap-1.5">
                 <h2 className="text-base font-bold text-white tracking-wide">Kartlar</h2>
-                <span className="text-xs font-mono font-medium text-slate-400 bg-white/5 border border-white/10 px-2 py-0.5 rounded-full">
+                <span className={`${isMobileDetail ? 'hidden md:inline' : ''} text-xs font-mono font-medium text-slate-400 bg-white/5 border border-white/10 px-2 py-0.5 rounded-full`}>
                   {filteredItems.length}
                   {filteredItems.length !== ankiItems.length && ` / ${ankiItems.length}`}
                 </span>
@@ -617,8 +663,10 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
 
             {/* Middle/Right: Search Box & Dynamic Category Filters (phone: title + close, search, filters on separate rows) */}
             <div className="contents sm:flex sm:flex-1 sm:items-center sm:justify-end sm:gap-2 sm:min-w-0" ref={dropdownRef}>
+              {isMobileDetail && <div className="md:hidden ml-auto">{galleryNav}</div>}
+
               {/* Live Search Input */}
-              <div className="relative order-2 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-xs sm:min-w-[130px]">
+              <div className={`${isMobileDetail ? 'hidden md:block' : ''} relative order-2 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-xs sm:min-w-[130px]`}>
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
@@ -641,7 +689,7 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
               </div>
 
               {/* Category Filter Menus (Available on both desktop & mobile) */}
-              <div className="relative order-3 w-full sm:static sm:order-none sm:w-auto flex items-center gap-1 text-xs">
+              <div className={`${isMobileDetail ? 'hidden md:flex' : 'flex'} relative order-3 w-full sm:static sm:order-none sm:w-auto items-center gap-1 text-xs`}>
                 {/* [ Tümü ] */}
                 <button
                   type="button"
@@ -814,119 +862,80 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
             <div
               className={`${
                 mobileView === 'list' ? 'hidden md:flex' : 'flex'
-              } flex-1 flex-col overflow-y-auto custom-scrollbar p-4 sm:p-6 bg-gradient-to-b from-transparent to-black/20`}
+              } flex-1 flex-col overflow-y-auto custom-scrollbar p-3 md:p-6 bg-gradient-to-b from-transparent to-black/20`}
             >
-              {/* Mobile Back Button (Only on screen < 768px) */}
-              <div className="md:hidden mb-2">
-                <button
-                  type="button"
-                  onClick={() => setMobileView('list')}
-                  className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Kartlara Dön</span>
-                </button>
-              </div>
-
               {selectedItem ? (
-                <div className="flex flex-col items-center max-w-md mx-auto w-full my-auto space-y-3 sm:space-y-4">
+                <div className="flex-1 min-h-0 md:flex-none md:min-h-[auto] flex flex-col items-center [justify-content:safe_center] max-w-md mx-auto w-full md:my-auto space-y-3 md:space-y-4">
                   {/* Zero-Shift Reserved Gallery Navigation Header (h-8 / min-h-[32px] ensures poster never shifts) */}
-                  <div className="h-8 min-h-[32px] flex items-center justify-center w-full select-none">
-                    {galleryImages.length > 1 ? (
-                      <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-black/60 border border-white/15 text-slate-200 shadow-sm backdrop-blur-md">
-                        <button
-                          type="button"
-                          disabled={safeImageIndex <= 0}
-                          onClick={() => setActiveImageIndex((prev) => Math.max(0, prev - 1))}
-                          className="p-1 rounded hover:bg-white/15 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer text-slate-300 hover:text-white"
-                          title="Önceki Görsel (Sol Ok tuşu)"
-                        >
-                          <ChevronLeft className="w-3.5 h-3.5" />
-                        </button>
-
-                        <span className="font-mono text-xs px-1.5 text-slate-200 font-semibold select-none">
-                          {safeImageIndex + 1} / {galleryImages.length}
-                        </span>
-
-                        <button
-                          type="button"
-                          disabled={safeImageIndex >= galleryImages.length - 1}
-                          onClick={() =>
-                            setActiveImageIndex((prev) =>
-                              Math.min(galleryImages.length - 1, prev + 1)
-                            )
-                          }
-                          className="p-1 rounded hover:bg-white/15 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer text-slate-300 hover:text-white"
-                          title="Sonraki Görsel (Sağ Ok tuşu)"
-                        >
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : null}
+                  <div className="hidden md:flex h-8 min-h-[32px] items-center justify-center w-full select-none">
+                    {galleryNav}
                   </div>
 
                   {/* Visual Poster & Live Blur Boxes (Mobilde çoklu görsel varsa parmakla sağa/sola kaydırarak geçiş yapılabilir) */}
-                  <div
-                    onTouchStart={handleTouchStart}
-                    onTouchEnd={handleTouchEnd}
-                    className="relative w-56 sm:w-64 aspect-[2/3] max-h-[380px] rounded-xl overflow-hidden border border-white/15 bg-black/40 shadow-2xl group select-none"
-                  >
-                    {activeImage?.url ? (
-                      <img
-                        key={`${selectedItem.id}-${safeImageIndex}`}
-                        src={activeImage.url}
-                        alt={selectedItem.title}
-                        loading="eager"
-                        decoding="async"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-500">
-                        <ImageIcon className="w-12 h-12 mb-2 opacity-40" />
-                        <span className="text-xs">Poster Görseli Yok</span>
-                      </div>
-                    )}
-
-                    {/* Render Live Blur Boxes for Active Image (GPU accelerated) */}
-                    {!isBlurHidden &&
-                      activeImage?.blurs &&
-                      activeImage.blurs.map((box: AnkiBlurBox) => (
-                        <div
-                          key={box.id}
-                          className="absolute bg-black/60 backdrop-blur-md border border-white/20 rounded shadow-md pointer-events-none transition-opacity duration-150"
-                          style={{
-                            left: `${box.x}%`,
-                            top: `${box.y}%`,
-                            width: `${box.width}%`,
-                            height: `${box.height}%`,
-                            transform: 'translateZ(0)',
-                            willChange: 'transform',
-                          }}
-                        />
-                      ))}
-
-                    {/* Toggle Blur Preview Button - Compact 28x28 icon tightly pinned to top-right */}
-                    <button
-                      type="button"
-                      onClick={() => setIsBlurHidden((prev) => !prev)}
-                      title={
-                        isBlurHidden
-                          ? "Blur'ları Göster (Space)"
-                          : "Blur'ları Kaldır / Önizle (Space)"
-                      }
-                      aria-label="Blur Aç / Kapat"
-                      className="absolute top-1.5 right-1.5 w-7 h-7 rounded-md bg-black/70 hover:bg-black/90 active:scale-95 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-lg transition-all cursor-pointer opacity-90 hover:opacity-100"
+                  {/* Phone: the poster fills the width and shrinks (keeping 2:3, blurs are in %) until the text below fits */}
+                  <div className="w-full aspect-[2/3] min-h-[220px] [container-type:size] md:w-auto md:aspect-auto md:min-h-0 md:[container-type:normal] flex items-center justify-center">
+                    <div
+                      onTouchStart={handleTouchStart}
+                      onTouchEnd={handleTouchEnd}
+                      className="relative w-[min(100cqw,66.667cqh)] md:w-64 aspect-[2/3] md:max-h-[380px] rounded-xl overflow-hidden border border-white/15 bg-black/40 shadow-2xl group select-none"
                     >
-                      {isBlurHidden ? (
-                        <EyeOff className="w-3.5 h-3.5 text-amber-300" />
+                      {activeImage?.url ? (
+                        <img
+                          key={`${selectedItem.id}-${safeImageIndex}`}
+                          src={activeImage.url}
+                          alt={selectedItem.title}
+                          loading="eager"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
-                        <Eye className="w-3.5 h-3.5 text-indigo-300" />
+                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-500">
+                          <ImageIcon className="w-12 h-12 mb-2 opacity-40" />
+                          <span className="text-xs">Poster Görseli Yok</span>
+                        </div>
                       )}
-                    </button>
+
+                      {/* Render Live Blur Boxes for Active Image (GPU accelerated) */}
+                      {!isBlurHidden &&
+                        activeImage?.blurs &&
+                        activeImage.blurs.map((box: AnkiBlurBox) => (
+                          <div
+                            key={box.id}
+                            className="absolute bg-black/60 backdrop-blur-md border border-white/20 rounded shadow-md pointer-events-none transition-opacity duration-150"
+                            style={{
+                              left: `${box.x}%`,
+                              top: `${box.y}%`,
+                              width: `${box.width}%`,
+                              height: `${box.height}%`,
+                              transform: 'translateZ(0)',
+                              willChange: 'transform',
+                            }}
+                          />
+                        ))}
+
+                      {/* Toggle Blur Preview Button - Compact 28x28 icon tightly pinned to top-right */}
+                      <button
+                        type="button"
+                        onClick={() => setIsBlurHidden((prev) => !prev)}
+                        title={
+                          isBlurHidden
+                            ? "Blur'ları Göster (Space)"
+                            : "Blur'ları Kaldır / Önizle (Space)"
+                        }
+                        aria-label="Blur Aç / Kapat"
+                        className="absolute top-1.5 right-1.5 w-7 h-7 rounded-md bg-black/70 hover:bg-black/90 active:scale-95 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-lg transition-all cursor-pointer opacity-90 hover:opacity-100"
+                      >
+                        {isBlurHidden ? (
+                          <EyeOff className="w-3.5 h-3.5 text-amber-300" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5 text-indigo-300" />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Card Info Details */}
-                  <div className="w-full text-center space-y-1.5">
+                  <div className="w-full shrink-0 text-center space-y-1.5">
                     <h3 className="text-base sm:text-lg font-bold text-white tracking-wide">
                       {selectedItem.title}
                     </h3>
