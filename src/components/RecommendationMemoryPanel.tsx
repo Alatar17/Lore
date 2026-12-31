@@ -24,6 +24,7 @@ import {
   RotateCcw,
   Check,
 } from 'lucide-react';
+import { toSearchText } from '../utils/searchText';
 
 interface RecommendationMemoryPanelProps {
   memoryItems: RecommendationMemoryItem[];
@@ -87,10 +88,10 @@ export const RecommendationMemoryPanel: React.FC<RecommendationMemoryPanelProps>
 
       // Search query
       if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchTitle = item.title.toLowerCase().includes(query);
+        const query = toSearchText(searchQuery).trim();
+        const matchTitle = toSearchText(item.title).includes(query);
         const matchYear = item.releaseYear ? String(item.releaseYear).includes(query) : false;
-        const matchGenres = item.genres?.some((g) => g.toLowerCase().includes(query)) || false;
+        const matchGenres = item.genres?.some((g) => toSearchText(g).includes(query)) || false;
         if (!matchTitle && !matchYear && !matchGenres) {
           return false;
         }

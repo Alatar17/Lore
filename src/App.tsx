@@ -77,6 +77,7 @@ import {
   getCardThumbnailKey,
 } from './utils/fileSystem';
 import { sortArchiveItems, sortBySeries } from './utils/sortUtils';
+import { toSearchText } from './utils/searchText';
 import { downloadTierListAsPng } from './utils/tierImageExport';
 import { ensureAnkiCardDates } from './utils/ankiUtils';
 
@@ -2309,31 +2310,31 @@ export default function App() {
       if (searchQuery.trim()) {
         const terms = searchQuery
           .split(',')
-          .map((t) => t.trim().toLowerCase())
+          .map((t) => toSearchText(t.trim()))
           .filter(Boolean);
 
         if (terms.length > 0) {
-          const itemTitle = (item.title || '').toLowerCase();
-          const itemDesc = (item.desc || '').toLowerCase();
-          const itemDate = (item.date || '').toLowerCase();
-          const itemCat = (item.cat || '').toLowerCase();
-          const itemSub = (item.sub || '').toLowerCase();
-          const itemStatus = (item.status || '').toLowerCase();
+          const itemTitle = toSearchText(item.title || '');
+          const itemDesc = toSearchText(item.desc || '');
+          const itemDate = toSearchText(item.date || '');
+          const itemCat = toSearchText(item.cat || '');
+          const itemSub = toSearchText(item.sub || '');
+          const itemStatus = toSearchText(item.status || '');
           
-          const itemGenres = (item.genre || []).map((g) => g.toLowerCase());
-          const itemFirms = (item.firm || []).map((f) => f.toLowerCase());
-          const itemDirectors = (item.director || []).map((d) => d.toLowerCase());
-          const itemActors = (item.actors || []).map((a) => a.toLowerCase());
-          const itemDevelopers = (item.developer || []).map((d) => d.toLowerCase());
-          const itemAuthors = (item.author || []).map((a) => a.toLowerCase());
-          const itemPublishers = (item.publisher || []).map((p) => p.toLowerCase());
-          const itemTranslators = (item.translator || []).map((t) => t.toLowerCase());
+          const itemGenres = (item.genre || []).map((g) => toSearchText(g));
+          const itemFirms = (item.firm || []).map((f) => toSearchText(f));
+          const itemDirectors = (item.director || []).map((d) => toSearchText(d));
+          const itemActors = (item.actors || []).map((a) => toSearchText(a));
+          const itemDevelopers = (item.developer || []).map((d) => toSearchText(d));
+          const itemAuthors = (item.author || []).map((a) => toSearchText(a));
+          const itemPublishers = (item.publisher || []).map((p) => toSearchText(p));
+          const itemTranslators = (item.translator || []).map((t) => toSearchText(t));
           const itemYear = item.releaseYear ? item.releaseYear.toString() : '';
-          const itemCharNames = (item.characters || []).map((c) => (c.name || '').toLowerCase());
+          const itemCharNames = (item.characters || []).map((c) => toSearchText(c.name || ''));
           const itemCharActors = (item.characters || [])
-            .map((c) => (c.actor || '').toLowerCase())
+            .map((c) => toSearchText(c.actor || ''))
             .filter(Boolean);
-          const itemSeries = (item.seriesName || '').toLowerCase();
+          const itemSeries = toSearchText(item.seriesName || '');
 
           // Check if ALL terms match the item (AND logic)
           const matchesAllTerms = terms.every((term) => {

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { ArchiveItem, Category, MainTabType, AnkiBlurBox, CustomBadge } from '../types';
+import { toSearchText } from '../utils/searchText';
 import { AnkiEditorModal } from './AnkiEditorModal';
 import { ItemDetailModal } from './ItemDetailModal';
 import { CustomDialog, DialogOptions } from './CustomDialog';
@@ -293,15 +294,15 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
 
     // Search query filtering
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
+      const q = toSearchText(searchQuery).trim();
       result = result.filter((item) => {
-        const titleMatch = item.title.toLowerCase().includes(q);
-        const tagMatch = item.ankiFrontTags?.some((t) => t.toLowerCase().includes(q));
-        const badgeMatch = getAnkiFrontBadges(item).some((b) => b.text.toLowerCase().includes(q));
+        const titleMatch = toSearchText(item.title).includes(q);
+        const tagMatch = item.ankiFrontTags?.some((t) => toSearchText(t).includes(q));
+        const badgeMatch = getAnkiFrontBadges(item).some((b) => toSearchText(b.text).includes(q));
         const catList = categories[item.mainTab] || [];
         const cat = catList.find((c) => c.id === item.cat);
-        const catMatch = cat?.name.toLowerCase().includes(q) || false;
-        const subMatch = item.sub?.toLowerCase().includes(q) || false;
+        const catMatch = cat ? toSearchText(cat.name).includes(q) : false;
+        const subMatch = item.sub ? toSearchText(item.sub).includes(q) : false;
         return titleMatch || tagMatch || badgeMatch || catMatch || subMatch;
       });
     }
