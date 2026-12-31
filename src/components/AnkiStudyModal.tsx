@@ -312,39 +312,33 @@ export const AnkiStudyModal: React.FC<AnkiStudyModalProps> = ({
 
   const activeImage = galleryImages[activeImageIndex] || galleryImages[0];
 
-  // Dynamically resolve image URL if it's a relative path (e.g. images/anki/...)
-  const [resolvedActiveImageUrl, setResolvedActiveImageUrl] = useState<string | null>(() => {
-    const rawUrl = activeImage?.url;
-    if (rawUrl && (rawUrl.startsWith('data:') || rawUrl.startsWith('blob:') || rawUrl.startsWith('http'))) {
-      return rawUrl;
-    }
-    return null;
-  });
+  // Dynamically resolve image URL if it's a relative path (e.g. images/anki/...).
+  // The result is stored with its source path, so the previous image is never shown with the next image's blurs.
+  const activeRawUrl = activeImage?.url;
+  const isDirectUrl = Boolean(activeRawUrl && /^(data:|blob:|http)/.test(activeRawUrl));
+  const [resolvedImage, setResolvedImage] = useState<{ rawUrl: string; url: string } | null>(null);
 
   useEffect(() => {
-    const rawUrl = activeImage?.url;
-    if (!rawUrl) {
-      setResolvedActiveImageUrl(null);
-      return;
-    }
-    if (rawUrl.startsWith('data:') || rawUrl.startsWith('blob:') || rawUrl.startsWith('http')) {
-      setResolvedActiveImageUrl(rawUrl);
-      return;
-    }
-    setResolvedActiveImageUrl(null);
+    if (!activeRawUrl || isDirectUrl) return;
     let isMounted = true;
     const cfg = getGitHubSyncConfig();
-    resolveGitHubImage(rawUrl, cfg)
+    resolveGitHubImage(activeRawUrl, cfg)
       .then((url) => {
         if (isMounted && url) {
-          setResolvedActiveImageUrl(url);
+          setResolvedImage({ rawUrl: activeRawUrl, url });
         }
       })
       .catch(() => {});
     return () => {
       isMounted = false;
     };
-  }, [activeImage?.url]);
+  }, [activeRawUrl, isDirectUrl]);
+
+  const resolvedActiveImageUrl = isDirectUrl
+    ? activeRawUrl
+    : resolvedImage && resolvedImage.rawUrl === activeRawUrl
+      ? resolvedImage.url
+      : null;
 
   // Helper colors
   const isGame = currentItem?.mainTab === 'game';
@@ -622,9 +616,11 @@ export const AnkiStudyModal: React.FC<AnkiStudyModalProps> = ({
                     {/* Visual Scene & Poster */}
                     <div className="absolute inset-0 z-0 bg-neutral-950 flex items-center justify-center overflow-hidden">
                       {resolvedActiveImageUrl ? (
-                        <div className="relative w-full h-full">
+                        // key: a new <img> per image; a reused one keeps painting the old picture until the new one is decoded
+                        <div key={`${currentItem.id}-${activeImageIndex}`} className="relative w-full h-full">
                           <img
                             src={resolvedActiveImageUrl}
+                            decoding="sync"
                             alt="Kart Görseli"
                             className="w-full h-full object-cover select-none"
                             draggable={false}

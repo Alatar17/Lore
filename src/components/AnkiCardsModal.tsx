@@ -615,10 +615,10 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
               </div>
             </div>
 
-            {/* Middle/Right: Search Box & Dynamic Category Filters */}
-            <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2 min-w-0" ref={dropdownRef}>
+            {/* Middle/Right: Search Box & Dynamic Category Filters (phone: title + close, search, filters on separate rows) */}
+            <div className="contents sm:flex sm:flex-1 sm:items-center sm:justify-end sm:gap-2 sm:min-w-0" ref={dropdownRef}>
               {/* Live Search Input */}
-              <div className="relative flex-1 max-w-xs min-w-[130px]">
+              <div className="relative order-2 w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-xs sm:min-w-[130px]">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
@@ -641,7 +641,7 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
               </div>
 
               {/* Category Filter Menus (Available on both desktop & mobile) */}
-              <div className="flex items-center gap-1 text-xs">
+              <div className="relative order-3 w-full sm:static sm:order-none sm:w-auto flex items-center gap-1 text-xs">
                 {/* [ Tümü ] */}
                 <button
                   type="button"
@@ -649,7 +649,7 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
                     setActiveFilter({ tab: 'all' });
                     setOpenDropdown(null);
                   }}
-                  className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                     activeFilter.tab === 'all'
                       ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
                       : 'bg-white/5 hover:bg-white/10 text-slate-300'
@@ -662,14 +662,14 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
                 {dynamicCategoryTabs.map((tab) => (
                   <div
                     key={tab.key}
-                    className="relative"
+                    className="flex-1 sm:flex-none sm:relative"
                     onMouseEnter={() => handleMouseEnterTab(tab.key)}
                     onMouseLeave={handleMouseLeaveTab}
                   >
                     <button
                       type="button"
                       onClick={() => handleTabButtonClick(tab.key)}
-                      className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1 cursor-pointer ${
+                      className={`w-full sm:w-auto justify-center px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1 cursor-pointer ${
                         activeFilter.tab === tab.key
                           ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
                           : 'bg-white/5 hover:bg-white/10 text-slate-300'
@@ -687,7 +687,7 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
                     {/* Dropdown Menu (No artificial "Tüm Medya" header button; direct categories & subgroups) */}
                     {openDropdown === tab.key && (
                       <div
-                        className="absolute right-0 top-full mt-1.5 w-60 sm:w-64 bg-[#181a24] border border-white/15 rounded-xl shadow-2xl z-50 p-2 text-xs max-h-72 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-100 space-y-1.5"
+                        className="absolute left-0 right-0 sm:left-auto top-full mt-1.5 sm:w-64 bg-[#181a24] border border-white/15 rounded-xl shadow-2xl z-50 p-2 text-xs max-h-72 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-100 space-y-1.5"
                         onMouseEnter={() => {
                           if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
                         }}
@@ -990,8 +990,8 @@ export const AnkiCardsModal: React.FC<AnkiCardsModalProps> = ({
                     )}
                   </div>
 
-                  {/* 4 Functional Action Buttons (Stage 2 Exact Naming) */}
-                  <div className="w-full pt-1 sm:pt-2 grid grid-cols-2 gap-2 text-xs">
+                  {/* 4 Functional Action Buttons (hidden on phones: read-only there) */}
+                  <div className="w-full pt-1 sm:pt-2 hidden md:grid grid-cols-2 gap-2 text-xs">
                     {/* [ ✏️ Anki Editörü Aç ] */}
                     <button
                       type="button"
