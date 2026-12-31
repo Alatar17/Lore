@@ -4,6 +4,7 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
 import { installGlobalErrorHandlers } from './utils/errorLog';
+import { reloadIfNewVersion } from './utils/updateCheck';
 
 installGlobalErrorHandlers();
 
@@ -16,11 +17,17 @@ if ('serviceWorker' in navigator) {
   }).catch(() => {});
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+function renderApp() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+}
 
+// Skips itself in development (there is no assets/index-*.js script)
+reloadIfNewVersion().then((isReloading) => {
+  if (!isReloading) renderApp();
+});
