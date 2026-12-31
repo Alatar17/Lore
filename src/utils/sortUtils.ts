@@ -288,3 +288,22 @@ export function sortArchiveItems(items: ArchiveItem[], sortOption: SortOption = 
   });
 }
 
+/** Aynı seri içindeki sıra: seri sırası, yoksa yapım yılı, sonra isim. */
+export function compareSeriesOrder(a: ArchiveItem, b: ArchiveItem): number {
+  if (a.seriesOrder !== undefined && b.seriesOrder !== undefined) {
+    return a.seriesOrder - b.seriesOrder;
+  }
+  if (a.seriesOrder !== undefined) return -1;
+  if (b.seriesOrder !== undefined) return 1;
+
+  const yearA = typeof a.releaseYear === 'number' ? a.releaseYear : parseInt(String(a.releaseYear || '0'), 10) || 0;
+  const yearB = typeof b.releaseYear === 'number' ? b.releaseYear : parseInt(String(b.releaseYear || '0'), 10) || 0;
+  if (yearA !== yearB) return yearA - yearB;
+  return a.title.localeCompare(b.title, 'tr');
+}
+
+/** Seri filtresi açıkken: seri adına göre A-Z, seri içinde seri sırası. */
+export function sortBySeries(items: ArchiveItem[]): ArchiveItem[] {
+  const key = (item: ArchiveItem) => (item.seriesName || '').trim().toLowerCase();
+  return [...items].sort((a, b) => key(a).localeCompare(key(b), 'tr') || compareSeriesOrder(a, b));
+}

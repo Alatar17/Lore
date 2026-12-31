@@ -12,6 +12,7 @@ import {
   CustomBadge,
   getBadgeColorOption,
 } from '../types';
+import { compareSeriesOrder } from '../utils/sortUtils';
 import {
   X,
   Pencil,
@@ -475,18 +476,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
       (it) => it.seriesName && it.seriesName.trim().toLowerCase() === currentSeries
     );
 
-    return matches.sort((a, b) => {
-      if (a.seriesOrder !== undefined && b.seriesOrder !== undefined) {
-        return a.seriesOrder - b.seriesOrder;
-      }
-      if (a.seriesOrder !== undefined) return -1;
-      if (b.seriesOrder !== undefined) return 1;
-
-      const yearA = typeof a.releaseYear === 'number' ? a.releaseYear : parseInt(String(a.releaseYear || '0'), 10) || 0;
-      const yearB = typeof b.releaseYear === 'number' ? b.releaseYear : parseInt(String(b.releaseYear || '0'), 10) || 0;
-      if (yearA !== yearB) return yearA - yearB;
-      return a.title.localeCompare(b.title, 'tr');
-    });
+    return matches.sort(compareSeriesOrder);
   }, [item.seriesName, allItems]);
 
   const hasOtherSeriesItems = seriesItems.length > 1;
@@ -789,6 +779,12 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                   {sItem.releaseYear && (
                     <span className={`text-slate-400 ${isMobile ? 'text-[10px]' : 'text-[11px]'}`}>
                       {formatReleaseYear(sItem.releaseYear)}
+                    </span>
+                  )}
+                  {isPlannedItem(sItem) && (
+                    <span className={`text-slate-400 ${isMobile ? 'text-[10px]' : 'text-[11px]'}`}>
+                      {sItem.releaseYear ? '· ' : ''}
+                      {sItem.mainTab === 'game' ? 'Oynanacak' : sItem.mainTab === 'book' ? 'Okunacak' : 'İzlenecek'}
                     </span>
                   )}
                 </div>

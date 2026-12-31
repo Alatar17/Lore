@@ -76,7 +76,7 @@ import {
   hydrateCardThumbnailsFromCache,
   getCardThumbnailKey,
 } from './utils/fileSystem';
-import { sortArchiveItems } from './utils/sortUtils';
+import { sortArchiveItems, sortBySeries } from './utils/sortUtils';
 import { downloadTierListAsPng } from './utils/tierImageExport';
 import { ensureAnkiCardDates } from './utils/ankiUtils';
 
@@ -2257,8 +2257,9 @@ export default function App() {
       if (isBacklogOnly) {
         // Sıradakiler modu AÇIK: Yalnızca İzlenecek / Oynanacak / Okunacak olanlar gösterilir
         if (!isBacklogItem) return false;
-      } else {
+      } else if (!filters.seriesOnly) {
         // Sıradakiler modu KAPALI: İzlenecek / Oynanacak / Okunacak olanlar ana arşivde GİZLENİR!
+        // (Seri filtresi açıkken gizlenmez: serinin tamamı birlikte görünür)
         if (isBacklogItem) return false;
       }
 
@@ -2432,6 +2433,9 @@ export default function App() {
 
       return true;
     });
+
+    // Ana arşivde seri filtresi açıkken seriler yan yana, kendi sırasıyla dizilir
+    if (filters.seriesOnly && !isBacklogOnly) return sortBySeries(result);
 
     // Apply Sorting: Default to 'date-desc' (Last Watched/Finished first, ?? dates safely placed at the end)
     return sortArchiveItems(result, viewSettings.sortBy || 'date-desc');
